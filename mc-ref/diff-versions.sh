@@ -52,7 +52,7 @@ OLD_VERSION="${POSITIONAL[0]:-26.1-pre-3}"
 NEW_VERSION="${POSITIONAL[1]:-26.1}"
 
 if [[ -z "${REF_DIR}" ]]; then
-    REF_DIR="${TOOLS_ROOT}/../mc-server-ref"
+    REF_DIR="${TOOLS_ROOT}/mc-server-ref"
 fi
 
 if [[ ! -d "${REF_DIR}" ]]; then

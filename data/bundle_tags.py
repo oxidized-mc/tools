@@ -195,8 +195,8 @@ def main() -> None:
     parser.add_argument(
         "--ref-dir",
         type=Path,
-        default=TOOLS_ROOT.parent / "mc-server-ref",
-        help="mc-server-ref directory (default: ../mc-server-ref)",
+        default=TOOLS_ROOT / "mc-server-ref",
+        help="mc-server-ref directory (default: mc-server-ref/)",
     )
     parser.add_argument(
         "--project-dir",

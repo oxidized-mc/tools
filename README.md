@@ -27,16 +27,16 @@ tools/
 This repo is a submodule of the [oxidized-mc](https://github.com/oxidized-mc/oxidized-mc)
 meta-repo. All scripts are run from the `tools/` directory.
 
-Output goes to `mc-server-ref/` at the **meta-repo root** (one level above `tools/`),
-gitignored so every repository in the workspace shares the same decompiled reference.
+Output goes to `mc-server-ref/` at the **tools repository root** (gitignored).
+Use `--ref-dir` to override the output location if needed.
 
 ### Decompile Minecraft JAR
 
 ```bash
-# Server (default) — writes to ../mc-server-ref/
+# Server (default) — writes to mc-server-ref/
 ./mc-ref/setup-ref.sh
 
-# Client — writes to ../mc-server-ref/ (decompiles client JAR instead)
+# Client — writes to mc-server-ref/ (decompiles client JAR instead)
 ./mc-ref/setup-ref.sh --mode client
 
 # Custom output directory
@@ -59,7 +59,7 @@ gitignored so every repository in the workspace shares the same decompiled refer
 ### Bundle registries
 
 ```bash
-# Default: reads from ../mc-server-ref/, writes to ../server/crates/...
+# Default: reads from mc-server-ref/, writes to ../server/crates/...
 python3 data/bundle_registries.py
 
 # Custom paths
@@ -82,10 +82,10 @@ python3 data/extract_block_properties.py --ref-dir /path/to/mc-server-ref
 
 ## Decompilation output
 
-After running `setup-ref.sh`, the meta-repo root will contain:
+After running `setup-ref.sh`, the tools directory will contain:
 
 ```
-mc-server-ref/                     ← at meta-repo root, gitignored
+mc-server-ref/                     ← at tools root, gitignored
 ├── vineflower-1.11.2.jar          # VineFlower decompiler
 ├── cfr-0.152.jar                  # CFR fallback decompiler
 ├── decompiled → 26.1/decompiled   # Symlink to versioned directory

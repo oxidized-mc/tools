@@ -6,8 +6,7 @@
 # Decompilation uses VineFlower as the primary decompiler (best quality output).
 # Files that VineFlower fails to decompile are retried with CFR as a fallback.
 #
-# All output lives under mc-server-ref/<version>/ at the meta-repo root so every
-# repository in the workspace can share the same decompiled reference:
+# All output lives under mc-server-ref/<version>/ at the tools repository root:
 #   server.jar             — downloaded bundled server JAR
 #   client.jar             — downloaded client JAR (client mode only)
 #   extracted/server.jar   — unbundled server JAR (class files)
@@ -20,7 +19,7 @@
 #
 # Prerequisites: java (≥21), curl, jq
 # Usage:
-#   ./mc-ref/setup-ref.sh                          # server mode, output to ../mc-server-ref/
+#   ./mc-ref/setup-ref.sh                          # server mode, output to mc-server-ref/
 #   ./mc-ref/setup-ref.sh --mode client             # client mode
 #   ./mc-ref/setup-ref.sh --ref-dir /custom/path    # custom output directory
 
@@ -70,9 +69,9 @@ fi
 
 TOOLS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-# Default: mc-server-ref/ at the meta-repo root (one level above tools/)
+# Default: mc-server-ref/ at the tools repository root
 if [[ -z "${REF_DIR}" ]]; then
-    REF_DIR="$(cd "${TOOLS_ROOT}/.." 2>/dev/null && pwd)/mc-server-ref"
+    REF_DIR="${TOOLS_ROOT}/mc-server-ref"
 fi
 
 REF_DIR="$(mkdir -p "${REF_DIR}" && cd "${REF_DIR}" && pwd)"
