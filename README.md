@@ -27,17 +27,20 @@ tools/
 This repo is a submodule of the [oxidized-mc](https://github.com/oxidized-mc/oxidized-mc)
 meta-repo. All scripts are run from the `tools/` directory.
 
+Output goes to `mc-server-ref/` at the **meta-repo root** (one level above `tools/`),
+gitignored so every repository in the workspace shares the same decompiled reference.
+
 ### Decompile Minecraft JAR
 
 ```bash
-# Server (default) — writes to ../server/mc-server-ref/
+# Server (default) — writes to ../mc-server-ref/
 ./mc-ref/setup-ref.sh
 
-# Client — writes to ../client-headless/mc-server-ref/
+# Client — writes to ../mc-server-ref/ (decompiles client JAR instead)
 ./mc-ref/setup-ref.sh --mode client
 
-# Custom project directory
-./mc-ref/setup-ref.sh --mode server --project-dir /path/to/project
+# Custom output directory
+./mc-ref/setup-ref.sh --ref-dir /path/to/mc-server-ref
 ```
 
 ### Compare versions
@@ -49,40 +52,40 @@ meta-repo. All scripts are run from the `tools/` directory.
 # Custom versions
 ./mc-ref/diff-versions.sh 25.4 26.1
 
-# Custom project directory
-./mc-ref/diff-versions.sh --project-dir /path/to/server 25.4 26.1
+# Custom ref directory
+./mc-ref/diff-versions.sh --ref-dir /path/to/mc-server-ref 25.4 26.1
 ```
 
 ### Bundle registries
 
 ```bash
-# Default: reads from ../server/mc-server-ref/, writes to ../server/crates/...
+# Default: reads from ../mc-server-ref/, writes to ../server/crates/...
 python3 data/bundle_registries.py
 
-# Custom project
-python3 data/bundle_registries.py --project-dir /path/to/server
+# Custom paths
+python3 data/bundle_registries.py --ref-dir /path/to/mc-server-ref --project-dir /path/to/server
 ```
 
 ### Bundle tags
 
 ```bash
 python3 data/bundle_tags.py
-python3 data/bundle_tags.py --project-dir /path/to/server
+python3 data/bundle_tags.py --ref-dir /path/to/mc-server-ref
 ```
 
 ### Extract block properties
 
 ```bash
 python3 data/extract_block_properties.py
-python3 data/extract_block_properties.py --project-dir /path/to/server
+python3 data/extract_block_properties.py --ref-dir /path/to/mc-server-ref
 ```
 
 ## Decompilation output
 
-After running `setup-ref.sh`, the target project will contain:
+After running `setup-ref.sh`, the meta-repo root will contain:
 
 ```
-mc-server-ref/
+mc-server-ref/                     ← at meta-repo root, gitignored
 ├── vineflower-1.11.2.jar          # VineFlower decompiler
 ├── cfr-0.152.jar                  # CFR fallback decompiler
 ├── decompiled → 26.1/decompiled   # Symlink to versioned directory

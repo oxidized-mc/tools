@@ -9,8 +9,8 @@ Outputs <project>/crates/oxidized-world/src/data/block_properties.json.gz — co
 to the repo and consumed by build.rs at compile time.
 
 Usage:
-    python3 data/extract_block_properties.py --project-dir /path/to/server
-    python3 data/extract_block_properties.py  # defaults to ../server
+    python3 data/extract_block_properties.py
+    python3 data/extract_block_properties.py --ref-dir /path/to/mc-server-ref
 """
 
 import argparse
@@ -725,10 +725,16 @@ def main() -> None:
         description="Extract block properties from decompiled vanilla Blocks.java."
     )
     parser.add_argument(
+        "--ref-dir",
+        type=Path,
+        default=TOOLS_ROOT.parent / "mc-server-ref",
+        help="mc-server-ref directory (default: ../mc-server-ref)",
+    )
+    parser.add_argument(
         "--project-dir",
         type=Path,
         default=TOOLS_ROOT.parent / "server",
-        help="Project directory containing mc-server-ref/ (default: ../server)",
+        help="Project directory for output (default: ../server)",
     )
     parser.add_argument(
         "--output",
@@ -738,8 +744,9 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    ref_dir = args.ref_dir.resolve()
     project_dir = args.project_dir.resolve()
-    decompiled_dir = project_dir / "mc-server-ref" / "decompiled"
+    decompiled_dir = ref_dir / "decompiled"
     blocks_java = (
         decompiled_dir / "net" / "minecraft" / "world" / "level" / "block" / "Blocks.java"
     )
@@ -755,7 +762,7 @@ def main() -> None:
 
     if not blocks_java.is_file():
         print(f"ERROR: Blocks.java not found at {blocks_java}", file=sys.stderr)
-        print("Run: mc-ref/setup-ref.sh --project-dir <path>", file=sys.stderr)
+        print("Run: mc-ref/setup-ref.sh", file=sys.stderr)
         sys.exit(1)
 
     # Load BlockIds constants

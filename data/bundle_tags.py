@@ -15,8 +15,8 @@ Output format:
 }
 
 Usage:
-    python3 data/bundle_tags.py --project-dir /path/to/server
-    python3 data/bundle_tags.py  # defaults to ../server
+    python3 data/bundle_tags.py
+    python3 data/bundle_tags.py --ref-dir /path/to/mc-server-ref
 """
 
 import argparse
@@ -193,10 +193,16 @@ def bundle_tags_for_registry(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Bundle Minecraft tag JSON files.")
     parser.add_argument(
+        "--ref-dir",
+        type=Path,
+        default=TOOLS_ROOT.parent / "mc-server-ref",
+        help="mc-server-ref directory (default: ../mc-server-ref)",
+    )
+    parser.add_argument(
         "--project-dir",
         type=Path,
         default=TOOLS_ROOT.parent / "server",
-        help="Project directory containing mc-server-ref/ (default: ../server)",
+        help="Project directory for output (default: ../server)",
     )
     parser.add_argument(
         "--output",
@@ -206,14 +212,13 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    ref_dir = args.ref_dir.resolve()
     project_dir = args.project_dir.resolve()
-    tags_dir = project_dir / "mc-server-ref" / "mc-extracted" / "data" / "minecraft" / "tags"
+    tags_dir = ref_dir / "mc-extracted" / "data" / "minecraft" / "tags"
     data_registries_file = (
         project_dir / "crates" / "oxidized-protocol" / "src" / "data" / "registries.json"
     )
-    vanilla_registries_file = (
-        project_dir / "mc-server-ref" / "generated" / "reports" / "registries.json"
-    )
+    vanilla_registries_file = ref_dir / "generated" / "reports" / "registries.json"
     output_file = args.output or (
         project_dir / "crates" / "oxidized-protocol" / "src" / "data" / "tags.json"
     )
@@ -228,7 +233,7 @@ def main() -> None:
 
     if not vanilla_registries_file.is_file():
         print(f"ERROR: vanilla registries.json not found at {vanilla_registries_file}", file=sys.stderr)
-        print("Run: mc-ref/setup-ref.sh --project-dir <path>", file=sys.stderr)
+        print("Run: mc-ref/setup-ref.sh", file=sys.stderr)
         sys.exit(1)
 
     print("Loading registries for ID mapping...")

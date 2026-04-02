@@ -6,7 +6,8 @@
 # Decompilation uses VineFlower as the primary decompiler (best quality output).
 # Files that VineFlower fails to decompile are retried with CFR as a fallback.
 #
-# All output lives under <project>/mc-server-ref/<version>/:
+# All output lives under mc-server-ref/<version>/ at the meta-repo root so every
+# repository in the workspace can share the same decompiled reference:
 #   server.jar             — downloaded bundled server JAR
 #   client.jar             — downloaded client JAR (client mode only)
 #   extracted/server.jar   — unbundled server JAR (class files)
@@ -19,9 +20,9 @@
 #
 # Prerequisites: java (≥21), curl, jq
 # Usage:
-#   ./mc-ref/setup-ref.sh                                  # server mode, auto-detect project
-#   ./mc-ref/setup-ref.sh --mode client                    # client mode, auto-detect project
-#   ./mc-ref/setup-ref.sh --mode server --project-dir /path/to/server
+#   ./mc-ref/setup-ref.sh                          # server mode, output to ../mc-server-ref/
+#   ./mc-ref/setup-ref.sh --mode client             # client mode
+#   ./mc-ref/setup-ref.sh --ref-dir /custom/path    # custom output directory
 
 set -euo pipefail
 
@@ -35,7 +36,7 @@ VERSION_MANIFEST_URL="https://piston-meta.mojang.com/mc/game/version_manifest_v2
 
 # ── Argument parsing ──────────────────────────────────────────────────────────
 MODE="server"
-PROJECT_DIR=""
+REF_DIR=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -43,16 +44,16 @@ while [[ $# -gt 0 ]]; do
             MODE="$2"
             shift 2
             ;;
-        --project-dir)
-            PROJECT_DIR="$2"
+        --ref-dir)
+            REF_DIR="$2"
             shift 2
             ;;
         -h|--help)
-            echo "Usage: setup-ref.sh [--mode server|client] [--project-dir <path>]"
+            echo "Usage: setup-ref.sh [--mode server|client] [--ref-dir <path>]"
             echo ""
             echo "Options:"
-            echo "  --mode         server (default) or client"
-            echo "  --project-dir  Target project directory (default: auto-detect)"
+            echo "  --mode     server (default) or client"
+            echo "  --ref-dir  Output directory (default: ../mc-server-ref)"
             exit 0
             ;;
         *)
@@ -69,20 +70,12 @@ fi
 
 TOOLS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-if [[ -z "${PROJECT_DIR}" ]]; then
-    if [[ "${MODE}" == "server" ]]; then
-        PROJECT_DIR="$(cd "${TOOLS_ROOT}/../server" 2>/dev/null && pwd)" || true
-    else
-        PROJECT_DIR="$(cd "${TOOLS_ROOT}/../client-headless" 2>/dev/null && pwd)" || true
-    fi
+# Default: mc-server-ref/ at the meta-repo root (one level above tools/)
+if [[ -z "${REF_DIR}" ]]; then
+    REF_DIR="$(cd "${TOOLS_ROOT}/.." 2>/dev/null && pwd)/mc-server-ref"
 fi
 
-if [[ -z "${PROJECT_DIR}" || ! -d "${PROJECT_DIR}" ]]; then
-    echo "ERROR: Project directory not found. Use --project-dir to specify it." >&2
-    exit 1
-fi
-
-REF_DIR="${PROJECT_DIR}/mc-server-ref"
+REF_DIR="$(mkdir -p "${REF_DIR}" && cd "${REF_DIR}" && pwd)"
 VERSION_DIR="${REF_DIR}/${MC_VERSION}"
 EXTRACTED_DIR="${VERSION_DIR}/extracted"
 DECOMPILED_DIR="${VERSION_DIR}/decompiled"
@@ -109,7 +102,7 @@ if [ "${JAVA_MAJOR}" -lt 21 ]; then
     die "Java 21+ is required (found Java ${JAVA_MAJOR})"
 fi
 ok "Java ${JAVA_MAJOR} found"
-info "Mode: ${MODE} | Project: ${PROJECT_DIR}"
+info "Mode: ${MODE} | Ref: ${REF_DIR}"
 
 mkdir -p "${VERSION_DIR}" "${EXTRACTED_DIR}"
 

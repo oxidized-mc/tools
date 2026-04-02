@@ -5,8 +5,8 @@ Reads per-entry JSON files from mc-server-ref/mc-extracted/data/minecraft/
 and writes a combined JSON file for compile-time inclusion.
 
 Usage:
-    python3 data/bundle_registries.py --project-dir /path/to/server
-    python3 data/bundle_registries.py  # defaults to ../server
+    python3 data/bundle_registries.py
+    python3 data/bundle_registries.py --ref-dir /path/to/mc-server-ref
 """
 
 import argparse
@@ -74,10 +74,16 @@ def bundle_registry(registry_name: str, extracted_dir: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Bundle Minecraft registry JSON files.")
     parser.add_argument(
+        "--ref-dir",
+        type=Path,
+        default=TOOLS_ROOT.parent / "mc-server-ref",
+        help="mc-server-ref directory (default: ../mc-server-ref)",
+    )
+    parser.add_argument(
         "--project-dir",
         type=Path,
         default=TOOLS_ROOT.parent / "server",
-        help="Project directory containing mc-server-ref/ (default: ../server)",
+        help="Project directory for output (default: ../server)",
     )
     parser.add_argument(
         "--output",
@@ -87,8 +93,9 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    ref_dir = args.ref_dir.resolve()
     project_dir = args.project_dir.resolve()
-    extracted_dir = project_dir / "mc-server-ref" / "mc-extracted" / "data" / "minecraft"
+    extracted_dir = ref_dir / "mc-extracted" / "data" / "minecraft"
     output_file = args.output or (
         project_dir / "crates" / "oxidized-protocol" / "src" / "data" / "registries.json"
     )

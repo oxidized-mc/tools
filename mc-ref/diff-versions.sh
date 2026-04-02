@@ -8,29 +8,29 @@
 #   - Full unified diffs written to an output file
 #
 # Usage:
-#   ./mc-ref/diff-versions.sh [--project-dir <path>] [OLD_VERSION] [NEW_VERSION]
+#   ./mc-ref/diff-versions.sh [--ref-dir <path>] [OLD_VERSION] [NEW_VERSION]
 #
-# Defaults: OLD_VERSION=26.1-pre-3  NEW_VERSION=26.1  project-dir=../server
-# Output:   <project>/mc-server-ref/diff-<old>-vs-<new>/
+# Defaults: OLD_VERSION=26.1-pre-3  NEW_VERSION=26.1  ref-dir=../mc-server-ref
+# Output:   mc-server-ref/diff-<old>-vs-<new>/
 
 set -euo pipefail
 
 # ── Argument parsing ──────────────────────────────────────────────────────────
 TOOLS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PROJECT_DIR=""
+REF_DIR=""
 POSITIONAL=()
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --project-dir)
-            PROJECT_DIR="$2"
+        --ref-dir)
+            REF_DIR="$2"
             shift 2
             ;;
         -h|--help)
-            echo "Usage: diff-versions.sh [--project-dir <path>] [OLD_VERSION] [NEW_VERSION]"
+            echo "Usage: diff-versions.sh [--ref-dir <path>] [OLD_VERSION] [NEW_VERSION]"
             echo ""
             echo "Options:"
-            echo "  --project-dir  Target project directory (default: ../server)"
+            echo "  --ref-dir  mc-server-ref directory (default: ../mc-server-ref)"
             echo ""
             echo "Arguments:"
             echo "  OLD_VERSION    Version to compare from (default: 26.1-pre-3)"
@@ -51,16 +51,16 @@ done
 OLD_VERSION="${POSITIONAL[0]:-26.1-pre-3}"
 NEW_VERSION="${POSITIONAL[1]:-26.1}"
 
-if [[ -z "${PROJECT_DIR}" ]]; then
-    PROJECT_DIR="$(cd "${TOOLS_ROOT}/../server" 2>/dev/null && pwd)" || true
+if [[ -z "${REF_DIR}" ]]; then
+    REF_DIR="${TOOLS_ROOT}/../mc-server-ref"
 fi
 
-if [[ -z "${PROJECT_DIR}" || ! -d "${PROJECT_DIR}" ]]; then
-    echo "ERROR: Project directory not found. Use --project-dir to specify it." >&2
+if [[ ! -d "${REF_DIR}" ]]; then
+    echo "ERROR: mc-server-ref directory not found at ${REF_DIR}. Run setup-ref.sh first." >&2
     exit 1
 fi
 
-REF_DIR="${PROJECT_DIR}/mc-server-ref"
+REF_DIR="$(cd "${REF_DIR}" && pwd)"
 OLD_DIR="${REF_DIR}/${OLD_VERSION}/decompiled"
 NEW_DIR="${REF_DIR}/${NEW_VERSION}/decompiled"
 OUTPUT_DIR="${REF_DIR}/diff-${OLD_VERSION}-vs-${NEW_VERSION}"
