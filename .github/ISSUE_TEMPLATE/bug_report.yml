@@ -1,12 +1,20 @@
-name: Bug Report
-description: Report an issue with this repository
+name: Tool / Script Bug
+description: Report an issue with a development tool or data extraction script
 labels: ["bug", "needs-triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to report a bug!
+        Thanks for reporting a tool issue!
         Please fill in as much detail as possible.
+
+  - type: input
+    id: tool
+    attributes:
+      label: Affected tool / script
+      placeholder: "e.g. data/bundle_registries.py, data/extract_block_properties.py"
+    validations:
+      required: true
 
   - type: textarea
     id: description
@@ -27,5 +35,23 @@ body:
     id: reproduce
     attributes:
       label: Steps to reproduce
+      placeholder: |
+        1. Run `python data/bundle_registries.py ...`
+        2. …
     validations:
       required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output / stack trace
+      render: text
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: |
+        OS: Ubuntu 24.04
+        Python: 3.12
+        Minecraft version used as input: 26.1

@@ -1,11 +1,23 @@
-name: Feature Request
-description: Suggest a new feature or improvement
+name: Tool Enhancement
+description: Suggest a new tool, script, or improvement to existing ones
 labels: ["enhancement", "needs-triage"]
 body:
   - type: markdown
     attributes:
       value: |
         Thanks for the suggestion!
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: Enhancement type
+      options:
+        - New tool / script
+        - Improvement to existing tool
+        - New data extraction feature
+        - Other
+    validations:
+      required: true
 
   - type: textarea
     id: problem

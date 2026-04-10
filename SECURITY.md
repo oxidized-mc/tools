@@ -25,9 +25,11 @@ within **7 days** for critical issues.
 
 ## Scope
 
-This project contains non-executable assets/tooling. Relevant
-vulnerability classes:
+This project contains development tools and data extraction scripts.
+Relevant vulnerability classes:
 
-- Supply chain risks (compromised files in the repository)
+- Supply chain risks (compromised scripts in the repository)
+- Path traversal or arbitrary file write in extraction scripts
+- Code injection via malformed input data
 
 Out of scope: game logic bugs, upstream dependency issues.
